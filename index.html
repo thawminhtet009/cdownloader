@@ -1,0 +1,294 @@
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#f5f6fb;
+  --card:#ffffff;
+  --text:#222;
+  --sub:#777;
+  --primary:#000000;
+  --radius:16px;
+  --shadow:0 4px 20px rgba(0,0,0,0.06);
+}
+
+body{
+  font-family:'Poppins',sans-serif;
+}
+
+.gallery-wrapper{
+  max-width:1200px;
+  margin:25px auto;
+  padding:10px 18px;
+  color:var(--text);
+}
+
+.search-box{
+  width:100%;
+  padding:14px 20px;
+  border-radius:var(--radius);
+  border:1px solid #ddd;
+  background:#fff;
+  color:#333;
+  margin-bottom:25px;
+  font-size:15px;
+  outline:none;
+  transition:0.2s;
+  box-shadow:var(--shadow);
+}
+.search-box:focus{
+  border:1px solid var(--primary);
+}
+
+.masonry-grid{
+  column-count:1;
+  column-gap:18px;
+}
+@media(min-width:600px){ .masonry-grid{ column-count:2; } }
+@media(min-width:900px){ .masonry-grid{ column-count:3; } }
+@media(min-width:1200px){ .masonry-grid{ column-count:4; } }
+
+.card{
+  break-inside:avoid;
+  background:var(--card);
+  border-radius:var(--radius);
+  margin-bottom:18px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  transition:0.25s;
+}
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 8px 25px rgba(0,0,0,0.1);
+}
+
+.card img{
+  width:100%;
+  display:block;
+  border-bottom:1px solid #eee;
+}
+
+.card-content{
+  padding:14px 16px;
+}
+
+.card-title{
+  font-size:15px;
+  font-weight:600;
+  margin-bottom:8px;
+  color:var(--text);
+}
+
+.download-btn{
+  display:block;
+  padding:12px;
+  text-align:center;
+  background:var(--primary);
+  color:#fff;
+  font-weight:600;
+  font-size:14px;
+  border-radius:var(--radius);
+  margin:12px;
+  text-decoration:none;
+  transition:0.2s;
+}
+.download-btn:hover{
+  background:#6fa2ff;
+}
+
+.pagination{
+  text-align:center;
+  margin-top:25px;
+}
+
+.pagination a{
+  margin:0 10px;
+  color:#333;
+  padding:12px 22px;
+  border-radius:var(--radius);
+  background:#fff;
+  border:1px solid #ddd;
+  box-shadow:var(--shadow);
+  font-weight:600;
+  text-decoration:none;
+  transition:0.25s;
+}
+.pagination a:hover{
+  background:var(--primary);
+  color:#fff;
+  border-color:var(--primary);
+}
+</style>
+
+
+<div class="gallery-wrapper">
+    <input type="text" id="searchInput" class="search-box" placeholder="Search...">
+
+    <div id="gallery" class="masonry-grid"></div>
+
+    <div class="pagination">
+        <a id="prevBtn" href="#">← Previous</a>
+        <a id="nextBtn" href="#">Next →</a>
+    </div>
+</div>
+
+<script>
+const sheetURL = "https://sheets.googleapis.com/v4/spreadsheets/1yFi2LC02KhBQZ4m6kfzad_1FBsom9QDABPUHS7RKOJM/values/cdownload!A2:D300?key=AIzaSyDZqMYFCHG17qgCbrFhyoEIdrR9ua86348";
+
+let items = [];
+let perPage = 10;
+let page = 1;
+
+async function loadData(){
+  const response = await fetch(sheetURL);
+  const data = await response.json();
+  items = data.values.map(r => ({
+      id: r[0],
+      title: r[1],
+      img: r[2],
+      link: r[3]   // USING LINK FROM SHEET
+  }));
+  render();
+}
+
+function render(){
+  let search = document.getElementById("searchInput").value.toLowerCase();
+  let filtered = items.filter(i => i.title.toLowerCase().includes(search));
+
+  let start = (page - 1) * perPage;
+  let list = filtered.slice(start, start + perPage);
+
+  let html = "";
+  list.forEach(item=>{
+    html += `
+      <div class="card">
+         <img src="${item.img}">
+         <div class="card-content">
+            <div class="card-title">${item.title}</div>
+         </div>
+         <a class="download-btn" href="${item.link}" target="_blank">Download</a>
+      </div>
+    `;
+  });
+
+  document.getElementById("gallery").innerHTML = html;
+
+  document.getElementById("prevBtn").style.display = page === 1 ? "none" : "inline-block";
+  document.getElementById("nextBtn").style.display = filtered.length <= page * perPage ? "none" : "inline-block";
+}
+
+document.getElementById("nextBtn").onclick = (e)=>{
+    e.preventDefault();
+    page++;
+    render();
+};
+document.getElementById("prevBtn").onclick = (e)=>{
+    e.preventDefault();
+    page--;
+    render();
+};
+
+document.getElementById("searchInput").oninput = ()=>{
+  page = 1;
+  render();
+};
+
+loadData();
+</script>
+<style>
+  #access-denied {
+    display: none;
+    color: #fff;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b 80%);
+    padding: 38px 32px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 24px;
+    border-radius: 18px;
+    margin: 80px auto 0 auto;
+    max-width: 480px;
+    box-shadow: 0 8px 32px rgba(255,65,108,0.18);
+    position: relative;
+    letter-spacing: 0.5px;
+    animation: deniedFadeIn 1.2s cubic-bezier(.77,0,.18,1) forwards;
+  }
+  #access-denied .icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 18px;
+    animation: shake 0.7s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  #access-denied .desc {
+    font-size: 18px;
+    opacity: 0.92;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  @keyframes deniedFadeIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-8px); }
+    40%, 60% { transform: translateX(8px); }
+  }
+</style>
+
+<div id="access-denied">
+  <span class="icon">❌</span>
+  <div class="desc">Access Denied or Session Expired.<br>Please visit via <span style="color:#ffe066;text-shadow:0 0 6px #fff">official link</span>.</div>
+</div>
+
+<script>
+  (function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const expectedToken = 'ouo123';
+    const expireMinutes = 1;
+
+    function setToken(token) {
+      const expireTime = Date.now() + expireMinutes * 60 * 1000; // milliseconds
+      localStorage.setItem('access_token', token);
+      localStorage.setItem('access_token_expire', expireTime);
+    }
+
+    function isTokenValid() {
+      const storedToken = localStorage.getItem('access_token');
+      const expireTime = localStorage.getItem('access_token_expire');
+      if (!storedToken || !expireTime) return false;
+      if (storedToken !== expectedToken) return false;
+      if (Date.now() > parseInt(expireTime)) return false;
+      return true;
+    }
+
+    if (token === expectedToken) {
+      // Save token + expire time
+      setToken(token);
+
+      // Clean URL
+      if (history.replaceState) {
+        const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        history.replaceState({}, document.title, cleanUrl);
+      }
+      return; // allow access
+    }
+
+    if (!isTokenValid()) {
+      // Block access
+      document.body.innerHTML = '';
+      const deniedDiv = document.createElement('div');
+      deniedDiv.id = 'access-denied';
+      deniedDiv.style.color = 'white';
+      deniedDiv.style.backgroundColor = '#d33';
+      deniedDiv.style.padding = '20px';
+      deniedDiv.style.textAlign = 'center';
+      deniedDiv.style.fontWeight = 'bold';
+      deniedDiv.style.fontSize = '18px';
+      deniedDiv.style.borderRadius = '8px';
+      deniedDiv.style.marginTop = '50px';
+      deniedDiv.textContent = '❌ Access Denied or Session Expired. Please visit via official link.';
+      document.body.appendChild(deniedDiv);
+    }
+  })();
+</script>
